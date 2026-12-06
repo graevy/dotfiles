@@ -1,5 +1,5 @@
 {
-  description = "generic python 3.13 dev flake";
+  description = "generic python 3.14 dev flake";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -18,6 +18,7 @@
           python314Packages.mypy
           python314Packages.pytest
           python314Packages.ipython
+          python314Packages.debugpy
         ];
       };
     });

@@ -18,6 +18,7 @@
           python313Packages.mypy
           python313Packages.pytest
           python313Packages.ipython
+          python313Packages.debugpy
         ];
       };
     });

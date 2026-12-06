@@ -48,7 +48,7 @@ opt.scrolloff = 0
 -- since this behavior is terrible, manually override here
 opt.tabstop = 3        -- Width of tab character
 opt.shiftwidth = 3     -- Size of indent
-opt.softtabstop = 2    -- Number of spaces in tab when editing
+opt.softtabstop = -1   -- Number of spaces in tab when editing. -1 matches shiftwidth
 opt.expandtab = false  -- true = convert tabs to spaces
 -- opt.smartindent = true -- "Smart" auto-indenting for new lines
 
@@ -165,7 +165,6 @@ require("lazy").setup({
     { import = "plugins" },
     -- temporarily manually disable here, e.g. { "some/plugin", enabled = false },
     { "snacks.nvim", enabled = false },
-    { "vim-sleuth", enabled = false },
 	 { "codecompanion.nvim", enabled = false},
   },
   change_detection = {
@@ -258,14 +257,16 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
--- lazy-init the lsps themselves
-local lsps = require("lsp")
-
-api.nvim_create_autocmd({ "BufReadPre", "BufNewFile" }, {
-  group = api.nvim_create_augroup("LazyLSP", { clear = true }),
-  once = true,
-  callback = function()
-    lsps.setup()
-  end,
+-- shared defaults, merged under every server
+vim.lsp.config("*", {
+  capabilities = {
+    workspace = { fileOperations = { didRename = true, willRename = true } },
+  },
 })
+
+-- enable every server that has a file in lsp/
+local names = vim.iter(vim.fn.glob(vim.fn.stdpath("config") .. "/lsp/*.lua", false, true))
+  :map(function(f) return vim.fn.fnamemodify(f, ":t:r") end)
+  :totable()
+vim.lsp.enable(names)
 

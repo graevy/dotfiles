@@ -3,26 +3,12 @@ return {
   event = "VeryLazy",
   config = function()
     local dap = require("dap")
-
-    -- load all adapter modules
-    local adapters = vim.fs.find(
-      function(name)
-        return name:match("%.lua$")
-      end,
-      {
-        path = vim.fn.stdpath("config") .. "/lua/plugins/adapters",
-        type = "file",
-      }
-    )
-
-    for _, path in ipairs(adapters) do
-      local mod = path
-        :gsub(vim.fn.stdpath("config") .. "/lua/", "")
-        :gsub("%.lua$", "")
-        :gsub("/", ".")
-
-      require(mod)(dap)
+    for _, file in ipairs(vim.api.nvim_get_runtime_file("lua/adapters/*.lua", true)) do
+      local name = vim.fn.fnamemodify(file, ":t:r")
+      local ok, err = pcall(function() require("adapters." .. name)(dap) end)
+      if not ok then
+        vim.notify(("dap-langs.%s failed: %s"):format(name, err), vim.log.levels.WARN)
+      end
     end
   end,
 }
-
